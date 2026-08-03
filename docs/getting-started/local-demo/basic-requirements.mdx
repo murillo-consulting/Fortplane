@@ -1,0 +1,165 @@
+---
+title: Set Up Your Environment
+description: Verify your local environment meets the CPU, RAM, and storage requirements before running the UDS Core local demo.
+next: true
+sidebar:
+  order: 2.001
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+## Requirements
+
+Your container runtime must have access to at least:
+
+| Resource | Minimum |
+|---|---|
+| CPU | 4 cores |
+| RAM | 10 GiB |
+| Storage | 40 GiB |
+
+> [!NOTE]
+> **Windows (WSL):** WSL only accesses 50% of host RAM by default. You'll need a machine with at least 8 CPU cores and 20 GiB RAM. Adjust limits with a [`.wslconfig` file](https://learn.microsoft.com/en-us/windows/wsl/wsl-config).
+
+## Install required tools
+
+<Tabs>
+  <TabItem label="macOS">
+
+  <Steps>
+
+  1. **Install [Docker Desktop](https://www.docker.com/products/docker-desktop/)**
+
+     Download and install Docker Desktop for Mac. Start it and confirm it's running before continuing.
+
+     > [!NOTE]
+     > Docker Desktop requires a paid subscription for companies with 250+ employees or $10M+ revenue. [Colima](https://github.com/abiosoft/colima) is a free alternative.
+
+  2. **Install [Homebrew](https://brew.sh/)**
+
+     ```bash
+     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+     ```
+
+  3. **Install [k3d](https://k3d.io/)**
+
+     k3d runs a lightweight Kubernetes cluster inside Docker.
+
+     ```bash
+     brew install k3d
+     ```
+
+  </Steps>
+
+  </TabItem>
+  <TabItem label="Linux">
+
+  <Steps>
+
+  1. **Install Docker Engine**
+
+     Install [Docker Engine](https://docs.docker.com/engine/install/) for your distribution, or [Docker Desktop for Linux](https://docs.docker.com/desktop/install/linux-install/).
+
+     > [!NOTE]
+     > Docker Desktop requires a paid subscription for companies with 250+ employees or $10M+ revenue. [Docker Engine](https://docs.docker.com/engine/install/) is a free alternative.
+
+  2. **Install [Homebrew](https://brew.sh/)**
+
+     ```bash
+     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+     ```
+
+     Add `brew` to your PATH (the installer prints the exact command for your shell):
+
+     ```bash
+     (echo; echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"') >> ~/.bashrc
+     ```
+
+     Install required dependencies:
+
+     ```bash
+     sudo apt-get install build-essential && brew install gcc
+     ```
+
+  3. **Install [k3d](https://k3d.io/)**
+
+     ```bash
+     brew install k3d
+     ```
+
+  </Steps>
+
+  </TabItem>
+  <TabItem label="Windows (WSL)">
+
+  > [!CAUTION]
+  > Requires Windows 10 version 2004 (Build 19041+) or Windows 11. For older builds, follow the [manual WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install-manual).
+
+  <Steps>
+
+  1. **Install WSL**
+
+     Open PowerShell as Administrator and run:
+
+     ```powershell
+     wsl --install
+     ```
+
+     This installs WSL 2 with Ubuntu. Restart when prompted, then open Ubuntu and set a username and password.
+
+     Update packages:
+
+     ```bash
+     sudo apt update && sudo apt upgrade
+     ```
+
+     > [!CAUTION]
+     > Istio requires Linux kernel 6.6.x or later on WSL. Update with:
+     > ```powershell
+     > wsl --update --pre-release
+     > ```
+
+  2. **Install a container runtime**
+
+     **Option A: [Docker Desktop](https://www.docker.com/products/docker-desktop/) for Windows** integrates automatically with WSL 2. In Docker Desktop settings, enable **Use the WSL 2 based engine**.
+
+     > [!NOTE]
+     > Docker Desktop requires a paid subscription for companies with 250+ employees or $10M+ revenue.
+
+     **Option B: [Docker Engine](https://docs.docker.com/engine/install/ubuntu/)** installs directly inside your WSL Ubuntu distribution as a free alternative.
+
+  3. **Install [Homebrew](https://brew.sh/) and [k3d](https://k3d.io/)** in your WSL terminal
+
+     ```bash
+     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+     brew install k3d
+     ```
+
+  </Steps>
+
+  ### Troubleshooting WSL
+
+  The following are common issues and solutions for WSL setups:
+
+  - **Ubuntu won't start:** Enable virtualization in your BIOS.
+  - **Missing Windows features:** Search "Turn Windows features on or off" → enable **Virtual Machine Platform** and **Windows Subsystem for Linux**.
+  - **WSL running as version 1:** Check with `wsl -l -v`. Upgrade with `wsl --set-version <distro> 2`.
+  - **Running Windows in a VM:** Enable nested virtualization in both the host BIOS and hypervisor.
+
+  </TabItem>
+</Tabs>
+
+## Verify
+
+Confirm your tools are installed and working:
+
+```bash
+docker info   # Docker is running
+k3d version   # k3d is installed
+```
+
+Both commands should return version output without errors.
+
+> [!NOTE]
+> `kubectl` is not required at this stage. Once UDS CLI is installed in the next step, you can use `uds zarf tools kubectl` as a built-in alternative.
+

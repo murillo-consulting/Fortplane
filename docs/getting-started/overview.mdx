@@ -1,0 +1,43 @@
+---
+title: Getting Started with UDS Core
+description: Guides for getting started with UDS Core, covering a local k3d demo and production Kubernetes deployment options.
+sidebar:
+  order: 1.000
+---
+
+import { Card, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Choose your path based on your goal and environment.
+
+<CardGrid>
+  <Card title="Local Demo" icon="rocket">
+    Spin up UDS Core on your laptop using k3d. Explore capabilities, test integrations, and learn the platform, no production infrastructure required.
+
+    - **Time:** ~15 minutes
+    - **Needs:** Docker/Colima, 4 CPU cores, 10 GiB RAM
+    - **Result:** A fully running local UDS Core cluster
+
+    <LinkCard title="Start the Local Demo" href="/getting-started/local-demo/overview/" />
+  </Card>
+
+  <Card title="Production Deployment" icon="setting">
+    Deploy UDS Core to a real Kubernetes cluster (cloud, on-premises, or airgapped). Covers prerequisites, bundle configuration, and deployment.
+
+    - **Time:** 2–4 hours
+    - **Needs:** Kubernetes cluster, DNS, load balancer, object storage
+    - **Result:** A production-hardened UDS Core deployment
+
+    <LinkCard title="Start Production Deployment" href="/getting-started/production/overview/" />
+  </Card>
+</CardGrid>
+
+## Comparing the two paths
+
+| | Local Demo | Production |
+|---|---|---|
+| **Time** | ~15 min | 2–4 hours |
+| **Infrastructure** | k3d cluster created for you | Your Kubernetes cluster |
+| **DNS & Certs** | Auto-configured for `*.uds.dev` | Your domain, real certificates |
+| **Storage** | Ephemeral (in-cluster) | Persistent object storage |
+| **Identity** | Keycloak with embedded dev-mode database | Keycloak with external database |
+| **Use case** | Evaluation, development, learning | Mission deployments, production workloads |

@@ -1,0 +1,287 @@
+---
+title: Expose applications on gateways
+description: Expose your application through the UDS Core tenant or admin Istio ingress gateway using the UDS Package CR's expose block.
+sidebar:
+  order: 2.002
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+## What you'll accomplish
+
+After completing this guide, your application will be accessible through one of UDS Core's ingress gateways, either the **tenant gateway** (for end-user applications) or the **admin gateway** (for admin-facing interfaces).
+
+## Prerequisites
+
+- [UDS CLI](https://github.com/defenseunicorns/uds-cli/releases) installed
+- [UDS Registry](https://registry.defenseunicorns.com) account created and authenticated locally with a read token
+- Access to a Kubernetes cluster with UDS Core deployed and TLS configured (see [Configure TLS certificates](/how-to-guides/networking/configure-tls-certificates/))
+- A domain configured in your `uds-config.yaml`:
+  ```yaml title="uds-config.yaml"
+  shared:
+    domain: yourdomain.com
+    admin_domain: admin.yourdomain.com  # optional, defaults to admin.<domain>
+  ```
+- Wildcard DNS records for `*.yourdomain.com` and `*.admin.yourdomain.com` pointing to the tenant and admin gateway load balancer IPs
+- Familiarity with [Zarf packages](https://docs.zarf.dev/ref/create/)
+
+## Steps
+
+<Steps>
+
+1. **(Optional) Enable root domain support**
+
+   By default, UDS Core gateways use wildcard hosts (e.g., `*.yourdomain.com`), which match subdomains but not the root domain itself. If you need to serve traffic at `https://yourdomain.com`, enable root domain support in your UDS Core bundle:
+
+   ```yaml title="uds-bundle.yaml"
+   packages:
+     - name: core
+       repository: registry.defenseunicorns.com/public/core
+       ref: x.x.x-upstream
+       overrides:
+         istio-tenant-gateway:
+           uds-istio-config:
+             values:
+               - path: rootDomain.enabled
+                 value: true
+               - path: rootDomain.tls.mode
+                 value: SIMPLE
+               - path: rootDomain.tls.credentialName
+                 value: ""  # Leave blank to auto-create the secret from cert data
+               - path: rootDomain.tls.supportTLSV1_2
+                 value: true
+             variables:
+               - path: rootDomain.tls.cert
+                 name: "ROOT_TLS_CERT"
+               - path: rootDomain.tls.key
+                 name: "ROOT_TLS_KEY"
+                 sensitive: true
+               - path: rootDomain.tls.cacert
+                 name: "ROOT_TLS_CACERT"
+   ```
+
+   > [!NOTE]
+   > If you provide a non-empty value for `credentialName`, UDS Core assumes you have pre-created the Kubernetes secret and will not auto-generate it. If your SAN certificate covers both subdomains and the root, you can point `credentialName` to that existing secret (the default gateway TLS secret name is `gateway-tls`).
+
+   Create and deploy the bundle:
+
+   ```bash
+   uds create --confirm && uds deploy uds-bundle-*.tar.zst --confirm
+   ```
+
+   Ensure your DNS has an A record for the root domain pointing to your ingress gateway.
+
+2. **Define a `Package` CR for your application**
+
+   Add an `expose` entry to route traffic through a gateway. The UDS Operator creates the necessary `VirtualService` and `AuthorizationPolicy` resources automatically. Use the **tenant** gateway for end-user traffic and the **admin** gateway for platform-administration interfaces. The root domain is served on the **tenant** gateway.
+
+   <Tabs>
+     <TabItem label="Tenant gateway">
+
+     Expose on the **tenant gateway** for end-user traffic:
+
+     ```yaml title="uds-package.yaml"
+     apiVersion: uds.dev/v1alpha1
+     kind: Package
+     metadata:
+       name: my-app
+       namespace: my-app
+     spec:
+       network:
+         expose:
+           - service: my-app-service
+             selector:
+               app.kubernetes.io/name: my-app
+             host: my-app
+             gateway: tenant
+             port: 8080
+     ```
+
+     This exposes the application at `https://my-app.yourdomain.com`, routing traffic to port 8080 on pods matching the selector.
+
+     </TabItem>
+     <TabItem label="Admin gateway">
+
+     Expose on the **admin gateway** for admin-facing interfaces:
+
+     ```yaml title="uds-package.yaml"
+     apiVersion: uds.dev/v1alpha1
+     kind: Package
+     metadata:
+       name: my-app
+       namespace: my-app
+     spec:
+       network:
+         expose:
+           - service: my-app-admin
+             selector:
+               app.kubernetes.io/name: my-app
+             host: my-app
+             gateway: admin
+             port: 9090
+     ```
+
+     This exposes the application at `https://my-app.admin.yourdomain.com`. Since the admin and tenant gateways are logically separated, you can apply different security controls to each (IP allowlisting, mTLS client certificates, etc.). For the recommended pattern of restricting the admin gateway to internal networks at the load balancer layer, see [restrict the admin gateway to internal networks](/getting-started/production/build-your-bundle/#restrict-the-admin-gateway-to-internal-networks).
+
+     </TabItem>
+     <TabItem label="Root domain">
+
+     Expose on the **root (apex) domain** (requires step 1):
+
+     ```yaml title="uds-package.yaml"
+     apiVersion: uds.dev/v1alpha1
+     kind: Package
+     metadata:
+       name: my-app
+       namespace: my-app
+     spec:
+       network:
+         expose:
+           - service: my-app-service
+             selector:
+               app.kubernetes.io/name: my-app
+             host: "."
+             gateway: tenant
+             port: 80
+     ```
+
+     The special `host: "."` value routes traffic from `https://yourdomain.com` to your application.
+
+     </TabItem>
+   </Tabs>
+
+3. **(Optional) Select a protocol**
+
+   The `protocol` field on an expose entry controls how the UDS Operator routes the traffic. It defaults to `HTTP`, which routes through Istio and supports hostname-based fields (`host`, `domain`, `advancedHTTP`, `match`). Set `protocol: UDP` to route through Envoy Gateway instead; the `Package` CR is denied if any hostname-based field is set on a UDP entry, and UDP traffic isn't protected by Istio `AuthorizationPolicy` or mTLS. See [Expose UDP applications](/how-to-guides/networking/expose-udp-apps/) for the full UDP workflow.
+
+4. **(Optional) Configure advanced HTTP routing**
+
+   Add an `advancedHTTP` block to an expose entry to configure routing rules like header manipulation, CORS policies, URI rewrites, redirects, retries, and timeouts. The `advancedHTTP` fields map directly to [Istio VirtualService HTTPRoute](https://istio.io/latest/docs/reference/config/networking/virtual-service/#HTTPRoute); refer to the Istio docs for the full field reference.
+
+   > [!WARNING]
+   > `advancedHTTP` cannot be used with the passthrough gateway. Passthrough gateways forward raw TLS without terminating it, so HTTP-level routing is not possible.
+
+   **Example: Add response headers and configure retries**
+
+   ```yaml title="uds-package.yaml"
+   spec:
+     network:
+       expose:
+         - service: my-app-service
+           selector:
+             app.kubernetes.io/name: my-app
+           host: my-app
+           gateway: tenant
+           port: 8080
+           advancedHTTP:
+             headers:
+               response:
+                 add:
+                   strict-transport-security: "max-age=31536000; includeSubDomains"
+                 remove:
+                   - server
+             timeout: "30s"
+             retries:
+               attempts: 3
+               perTryTimeout: "10s"
+               retryOn: "5xx,reset,connect-failure"
+   ```
+
+   **Example: CORS policy for a browser-consumed API**
+
+   ```yaml title="uds-package.yaml"
+   spec:
+     network:
+       expose:
+         - service: my-api
+           selector:
+             app.kubernetes.io/name: my-api
+           host: api
+           gateway: tenant
+           port: 8080
+           advancedHTTP:
+             corsPolicy:
+               allowOrigins:
+                 - exact: "https://my-frontend.uds.dev"
+               allowMethods:
+                 - GET
+                 - POST
+               allowHeaders:
+                 - Authorization
+                 - Content-Type
+               allowCredentials: true
+               maxAge: "86400s"
+   ```
+
+   All `advancedHTTP` options are composable; you can combine match conditions, headers, CORS, retries, and timeouts in a single expose entry. See the [`Package` CR reference](/reference/operator-and-crds/packages-v1alpha1-cr/) for the full list of supported fields.
+
+5. **Deploy your application**
+
+   **(Recommended)** Include the `Package` CR manifest in your [Zarf package](https://docs.zarf.dev/ref/create/) alongside your application's Helm chart and create/deploy. See [Packaging applications](/how-to-guides/packaging-applications/overview/) for general packaging guidance.
+
+   ```bash
+   uds zarf package create --confirm
+   uds zarf package deploy zarf-package-*.tar.zst --confirm
+   ```
+
+   **Or** apply the `Package` CR directly for quick testing:
+
+   ```bash
+   uds zarf tools kubectl apply -f uds-package.yaml
+   ```
+
+   If your application is part of a [UDS Bundle](/concepts/configuration-and-packaging/bundles/), include the Zarf package in your bundle and deploy it with `uds create` and `uds deploy` instead.
+
+</Steps>
+
+## Verification
+
+Check that the `Package` CR was reconciled and shows the expected endpoints:
+
+```bash
+uds zarf tools kubectl get package my-app -n my-app
+```
+
+The `ENDPOINTS` column should show your application's URL(s). Test access:
+
+```bash
+curl -v https://my-app.yourdomain.com
+```
+
+## Troubleshooting
+
+### Problem: Service not reachable
+
+**Symptom:** Browser or curl returns connection refused or timeout.
+
+**Solution:**
+- Verify the `Package` CR was reconciled: `uds zarf tools kubectl get package my-app -n my-app` (check the `STATUS` column)
+- Ensure your DNS resolves the hostname to the gateway load balancer IP
+
+### Problem: Wrong gateway or domain
+
+**Symptom:** Application accessible on an unexpected URL or not at all.
+
+**Solution:**
+- Check the `gateway` field in your `Package` CR matches your intent (`tenant` or `admin`)
+- Verify the `host` field, which becomes the subdomain prefix (e.g., `host: my-app` becomes `my-app.yourdomain.com`)
+- Check `shared.domain` in your `uds-config.yaml`
+
+### Problem: Root domain not working
+
+**Symptom:** Subdomains work but `https://yourdomain.com` does not.
+
+**Solution:**
+- Confirm `rootDomain.enabled` is set to `true` in your bundle overrides
+- Verify DNS has an A record for the root domain (not just a wildcard)
+- Check that TLS certificates are provided for the root domain configuration
+
+## Related documentation
+
+- [Networking & Service Mesh Concepts](/concepts/core-features/networking/) - how the service mesh, gateways, and network policies work together in UDS Core
+- [`Package` CR Reference](/reference/operator-and-crds/packages-v1alpha1-cr/) - full CR schema and field reference for network, SSO, and monitoring configuration
+- [Enable the passthrough gateway](/how-to-guides/networking/enable-passthrough-gateway/) - Deploy the optional passthrough gateway for apps that handle their own TLS.
+- [Define network access](/how-to-guides/networking/define-network-access/) - Configure intra-cluster and external network access for your application.
+- [Create a custom gateway](/how-to-guides/networking/create-custom-gateways/) - Deploy a gateway with independent domain, TLS, and security controls.
+- [Expose UDP applications](/how-to-guides/networking/expose-udp-apps/) - Route UDP traffic through Envoy Gateway.
+- [Istio VirtualService HTTPRoute](https://istio.io/latest/docs/reference/config/networking/virtual-service/#HTTPRoute) - upstream reference for the full set of `advancedHTTP` fields

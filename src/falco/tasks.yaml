@@ -1,0 +1,66 @@
+# Copyright 2025 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+tasks:
+  - name: validate
+    actions:
+      - description: Validate Falcosidekick Deployment
+        wait:
+          cluster:
+            kind: Deployment
+            name: falco-falcosidekick
+            condition: Available
+            namespace: falco
+      - description: Validate Falco Pod
+        wait:
+          cluster:
+            kind: Pod
+            name: app.kubernetes.io/name=falco
+            condition: Ready
+            namespace: falco
+
+  - name: e2e-test
+    actions:
+      - description: "Run Falco E2E tests"
+        cmd: |
+          npm ci && npx vitest run "falco" --exclude "**/*integration*"
+        dir: test/vitest
+
+  - name: update-rules
+    description: "Update Falco rules from upstream repository"
+    actions:
+      - description: "Download latest Falco rules"
+        timeout: 60s
+        dir: src/falco
+        cmd: |
+          set -e
+          RULES_DIR="chart/rules"
+
+          echo "Downloading latest Falco rules..."
+
+          # renovate: datasource=github-tags depName=falcosecurity/rules extractVersion=^falco-rules-(?<version>\d+\.\d+\.\d+)$
+          STABLE_RULES_TAG="5.1.0"
+          if ! curl -sSfL --connect-timeout 30 --max-time 60 \
+               https://raw.githubusercontent.com/falcosecurity/rules/falco-rules-${STABLE_RULES_TAG}/rules/falco_rules.yaml \
+               -o "${RULES_DIR}/stable-rules.yaml"; then
+            echo "Error: Failed to download stable rules"
+            exit 1
+          fi
+
+          # renovate: datasource=github-tags depName=falcosecurity/rules extractVersion=^falco-sandbox-rules-(?<version>\d+\.\d+\.\d+)$
+          SANDBOX_RULES_TAG="6.1.0"
+          if ! curl -sSfL --connect-timeout 30 --max-time 60 \
+               https://raw.githubusercontent.com/falcosecurity/rules/falco-sandbox-rules-${SANDBOX_RULES_TAG}/rules/falco-sandbox_rules.yaml \
+               -o "${RULES_DIR}/sandbox-rules.yaml"; then
+            echo "Error: Failed to download sandbox rules"
+            exit 1
+          fi
+
+          # renovate: datasource=github-tags depName=falcosecurity/rules extractVersion=^falco-incubating-rules-(?<version>\d+\.\d+\.\d+)$
+          INCUBATING_RULES_TAG="6.0.1"
+          if ! curl -sSfL --connect-timeout 30 --max-time 60 \
+               https://raw.githubusercontent.com/falcosecurity/rules/falco-incubating-rules-${INCUBATING_RULES_TAG}/rules/falco-incubating_rules.yaml \
+               -o "${RULES_DIR}/incubating-rules.yaml"; then
+            echo "Error: Failed to download incubating rules"
+            exit 1
+          fi

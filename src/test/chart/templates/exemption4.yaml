@@ -1,0 +1,17 @@
+# Copyright 2024 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+apiVersion: uds.dev/v1alpha1
+kind: Exemption
+metadata:
+  name: podinfo4
+  namespace: uds-policy-exemptions
+spec:
+  exemptions:
+    - policies:
+        - DisallowNodePortServices
+      title: "podinfo4"
+      matcher:
+        namespace: podinfo
+        name: "^podinfo.*"
+        kind: service

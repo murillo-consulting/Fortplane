@@ -1,0 +1,23 @@
+# Copyright 2024-2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+profile: ambient
+
+global:
+  networkPolicy:
+    enabled: true
+
+cniConfDir: ###ZARF_VAR_CNI_CONF_DIR###
+cniBinDir: ###ZARF_VAR_CNI_BIN_DIR###
+
+excludeNamespaces:
+  - kube-system
+  - zarf
+
+# Force reconcile iptables on startup to help on node reboot
+ambient:
+  reconcileIptablesOnStartup: true
+
+# SELinux enforcing environments require the spc_t SELinux type
+seLinuxOptions:
+  type: spc_t

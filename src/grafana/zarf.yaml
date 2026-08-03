@@ -1,0 +1,72 @@
+# Copyright 2024-2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+kind: ZarfPackageConfig
+metadata:
+  # @lulaStart d3f0db2b-460d-453e-8f0f-121f29ac56a2
+  # @lulaStart d2a68ac7-ae8f-4be9-a5cf-ba368aa99ba8
+  name: uds-core-grafana
+  # @lulaEnd d2a68ac7-ae8f-4be9-a5cf-ba368aa99ba8
+  # @lulaEnd d3f0db2b-460d-453e-8f0f-121f29ac56a2
+  description: "UDS Core Grafana"
+  url: https://grafana.com/grafana
+
+variables:
+  - name: DOMAIN
+    description: "Cluster domain"
+    default: "uds.dev"
+
+  - name: ADMIN_DOMAIN
+    description: "Domain for admin services, defaults to `admin.DOMAIN`"
+
+values:
+  files:
+    - zarf-values.yaml
+
+components:
+  - name: grafana
+    required: true
+    only:
+      flavor: upstream
+    import:
+      path: common
+    charts:
+      - name: grafana
+        valuesFiles:
+          - values/upstream-values.yaml
+    images:
+      - docker.io/grafana/grafana:13.1.0
+      - docker.io/curlimages/curl:8.21.0
+      - docker.io/library/busybox:1.37.0
+      - ghcr.io/kiwigrid/k8s-sidecar:2.8.1
+
+  - name: grafana
+    required: true
+    only:
+      flavor: registry1
+    import:
+      path: common
+    charts:
+      - name: grafana
+        valuesFiles:
+          - values/registry1-values.yaml
+    images:
+      - registry1.dso.mil/ironbank/opensource/grafana/grafana:13.1.0
+      - registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.8
+      - registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.8.1
+
+  - name: grafana
+    required: true
+    only:
+      flavor: unicorn
+    import:
+      path: common
+    charts:
+      - name: grafana
+        valuesFiles:
+          - values/unicorn-values.yaml
+    images:
+      - cgr.dev/defenseunicorns.com/grafana-fips:v13.1.0
+      - cgr.dev/defenseunicorns.com/busybox-fips:1.37.0
+      - cgr.dev/defenseunicorns.com/curl-fips:v8.21.0
+      - cgr.dev/defenseunicorns.com/k8s-sidecar-fips:v2.8.1

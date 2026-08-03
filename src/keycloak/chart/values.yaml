@@ -1,0 +1,495 @@
+# Copyright 2024-2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+image:
+  # The Keycloak image repository
+  repository: quay.io/keycloak/keycloak
+  # Overrides the Keycloak image tag whose default is the chart appVersion
+  tag: "26.7.0"
+  # The Keycloak image pull policy
+  pullPolicy: IfNotPresent
+
+# renovate: datasource=github-tags depName=defenseunicorns/uds-identity-config versioning=semver
+configImage: ghcr.io/defenseunicorns/uds/identity-config:0.29.0
+
+# Standalone Helm defaults; Zarf deployments override these in templatedValuesFiles.
+domain: "uds.dev"
+adminDomain: "admin.uds.dev"
+
+# Additional Istio Gateways that expose Keycloak, to allow for client cert usage
+# A prefix of `istio-` is required for namespaces to prevent accidental misconfiguration
+additionalGatewayNamespaces: []
+# Example
+# - "istio-login-gateway"
+
+# Additional Istio source principals (mTLS SPIFFE identities) allowed to reach the Keycloak Admin API
+adminApiAllowedPrincipals: []
+# Example
+# - "cluster.local/ns/argo/sa/workflow-service-account"
+
+# Enables an EnvoyFilter to block path-parameter bypasses of AuthorizationPolicy rules
+# Should only be disabled if this is incorrectly blocking paths you expect to be allowed
+pathParameterProtection: true
+
+# The primary Keycloak realm
+realm: uds
+
+# UDS Identity Config Realm Environment Variables. More info here: https://github.com/defenseunicorns/uds-identity-config/blob/main/docs/reference/uds-core/idam/customization.md#templated-realm-values
+realmInitEnv:
+  GOOGLE_IDP_ENABLED: false
+  # GOOGLE_IDP_ID: ""
+  # GOOGLE_IDP_SIGNING_CERT: ""
+  # GOOGLE_IDP_NAME_ID_FORMAT: ""
+  # GOOGLE_IDP_CORE_ENTITY_ID: ""
+  # GOOGLE_IDP_ADMIN_GROUP: ""
+  # GOOGLE_IDP_AUDITOR_GROUP: ""
+  # PASSWORD_POLICY: "hashAlgorithm(pbkdf2-sha256) and forceExpiredPasswordChange(90) and specialChars(2) and lowerCase(0) and upperCase(0) and passwordHistory(5) and length(12) and notUsername(undefined) and digits(0)"
+  # EMAIL_VERIFICATION_ENABLED: true
+  # EMAIL_AS_USERNAME: false
+  # TERMS_AND_CONDITIONS_ENABLED: true
+  # X509_OCSP_FAIL_OPEN: true
+  # X509_CRL_ABORT_IF_NON_UPDATED: false
+  # X509_CRL_CHECKING_ENABLED: true
+  # X509_CRL_RELATIVE_PATH: "crl.pem"
+  # X509_OCSP_CHECKING_ENABLED: true
+  # Number of temporary lockouts allowed before permanent lockout
+  # MAX_TEMPORARY_LOCKOUTS: "0"
+  # @lulaStart ef276ec4-7921-4287-a18c-80dec5f8e742
+  # Maximum number of concurrent active sessions per user. Set to 0 to disable the limit (unlimited).
+  SSO_SESSION_MAX_PER_USER: "0"
+  # @lulaEnd ef276ec4-7921-4287-a18c-80dec5f8e742
+  SECURITY_HARDENING_ADDITIONAL_PROTOCOL_MAPPERS: ""
+  SECURITY_HARDENING_ADDITIONAL_CLIENT_SCOPES: ""
+  # DISPLAY_NAME: "Unified Defense Stack"
+  # Number of days of inactivity after which a non-admin user account is automatically disabled.
+  # When unset, the workflow is disabled. Set to a positive integer to enable (e.g., 35).
+  # ACCOUNT_INACTIVITY_DAYS: "35"
+
+# Realm-level configuration
+realmConfig:
+  # Maximum number of in-flight (ongoing) login attempts per user to prevent login storms.
+  maxInFlightLoginsPerUser: 300
+
+# UDS Identity Config Authentication Flows Environment Variables. More info here: https://github.com/defenseunicorns/uds-identity-config/blob/main/docs/reference/uds-core/idam/customization.md#templated-realm-values
+# @lulaStart 96b7aa1b-b307-45c0-af40-8b57f3726693
+realmAuthFlows:
+  USERNAME_PASSWORD_AUTH_ENABLED: true
+  X509_AUTH_ENABLED: true
+  SOCIAL_AUTH_ENABLED: true
+  OTP_ENABLED: true
+  WEBAUTHN_ENABLED: false
+  X509_MFA_ENABLED: false
+# @lulaEnd 96b7aa1b-b307-45c0-af40-8b57f3726693
+
+# Theme customizations with allowed types. More info here: https://github.com/defenseunicorns/uds-identity-config/blob/main/docs/reference/UDS%20Core/IdAM/customization.md#branding-customizations
+themeCustomizations:
+  settings:
+    # Extra Registration Form Fields ( Affiliation, Pay Grade, Unit Organization or Company Name )
+    enableRegistrationFields: true
+    # Enable Access Request Notes field on the registration page
+    enableAccessRequestNotes: false
+    # Override the realm display name shown in the login UI (e.g., browser page title).
+    # When unset, the display name falls back to realmInitEnv.DISPLAY_NAME (if set),
+    # then to the default "Unified Defense Stack". Set this to force a specific UI name.
+    # realmDisplayName: "Unified Defense Stack"
+#   resources:
+#     images:
+#       - name: background.png
+#         configmap:
+#           name: keycloak-theme-overrides
+#       - name: footer.png
+#         configmap:
+#           name: keycloak-theme-overrides
+#       - name: logo.png
+#         configmap:
+#           name: keycloak-theme-overrides
+#       - name: favicon.png
+#         configmap:
+#           name: keycloak-theme-overrides
+# Customizable Terms and Conditions
+#  termsAndConditions:
+#    text:
+#      # A convenient option to override the T&C inline (without creating a configmap)
+#      inline: ""
+#      configmap:
+#        key: text
+#        name: keycloak-theme-overrides
+
+# Generates an initial password for first admin user - only use if install is headless
+# (i.e. cannot hit keycloak UI with `zarf connect keycloak`), password should be changed after initial login
+insecureAdminPasswordGeneration:
+  enabled: false
+  username: admin
+
+# Optional annotations for grouping dashboards in Grafana folders.
+# see docs for more info: https://docs.defenseunicorns.com/core/how-to-guides/monitoring--observability/add-custom-dashboards/
+dashboardAnnotations: {}
+
+# Support for custom `network.allow` entries on the Package CR, useful for extra datasources
+additionalNetworkAllow: []
+# ref: https://docs.defenseunicorns.com/core/reference/operator--crds/packages-v1alpha1-cr/#allow
+#   - direction: Egress
+#     selector:
+#       app.kubernetes.io/name: keycloak
+#     remoteCidr: 72.123.123.123
+#     description: "IDP"
+#     port: 443
+
+# Indicates whether information about services should be injected into Pod's environment variables, matching the syntax of Docker links
+enableServiceLinks: true
+
+# StatefulSet's update strategy
+updateStrategy: RollingUpdate
+
+# Pod restart policy. One of `Always`, `OnFailure`, or `Never`
+restartPolicy: Always
+
+# Lifecycle hooks for the Keycloak container
+lifecycleHooks: {}
+
+# Termination grace period in seconds for Keycloak shutdown. Clusters with a large cache might need to extend this to give Infinispan more time to rebalance
+terminationGracePeriodSeconds: 5
+
+# The internal Kubernetes cluster domain
+clusterDomain: cluster.local
+
+# Sets development mode for Keycloak. This disables caching, Postgres and HPAs and should only be used for testing
+# Must have no values populated for `postgresql` in order to use
+devMode: true
+
+# Enable debug logging for keycloak and quarkus
+debugMode: false
+
+# Enable JSON logging format for Keycloak
+jsonLogFormat: true
+
+# Disable Infinispan virtual threads. Infinispan 16 introduced virtual threads, enabled by default. In constrained
+# environments, such as Kubernetes with fewer than 4 vCPUs, it is highly recommended to disable this feature to reduce
+# the risk of deadlocks. See https://github.com/keycloak/keycloak/issues/48792 for more details.
+disableVirtualThreads: true
+
+# Enable SMTP networkPolicy and config
+smtp:
+  enabled: false
+  port: 587
+
+#  Pod priority class name
+priorityClassName: ""
+
+# Pod level securityContext
+podSecurityContext: {}
+
+# Keycloak container securityContext
+securityContext: {}
+
+# Pod affinity
+affinity: |
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchLabels:
+              {{- include "keycloak.selectorLabels" . | nindent 12 }}
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: NotIn
+                values:
+                  - test
+          topologyKey: failure-domain.beta.kubernetes.io/zone
+
+# Topology spread constraints template
+topologySpreadConstraints:
+
+# Node labels for Pod assignment
+nodeSelector: {}
+
+# Node taints to tolerate
+tolerations: []
+
+# Additional Pod labels
+podLabels: {}
+
+# Additional Pod annotations
+podAnnotations: {}
+
+# Pod resource requests and limits
+resources:
+  requests:
+    cpu: "100m"
+    memory: "700Mi"
+  limits:
+    cpu: "2"
+    memory: "2Gi"
+
+# Persistence settings for PVC management (when enabled=false, an emptyDir will be used)
+# `devMode` overrides the enabled flag for `data` and `themes` to allow hot-reloads of the theme/plugin in k3d
+#
+#  NOTE:
+#    Default persistence settings should be sufficient for *nearly all use cases*, especially when used in conjunction with
+#      the [uds-identity-config](https://github.com/defenseunicorns/uds-identity-config) image which is included by default.
+#      Unique situations may require changes, but care should be taken to account for an appropriate accessMode for your environment.
+persistence:
+  accessMode: ReadWriteOnce
+  storageClassName: ""
+  providers:
+    enabled: false
+    size: "512Mi"
+  conf:
+    enabled: false
+    size: "512Mi"
+  data:
+    enabled: false
+    size: "512Mi"
+  themes:
+    enabled: false
+    size: "512Mi"
+
+# Pod disruption budget
+podDisruptionBudget: {}
+
+# Additional labels for the StatefulSet
+statefulsetLabels: {}
+
+service:
+  # Additional labels for headless and HTTP Services
+  labels: {}
+  # Session affinity
+  # See https://kubernetes.io/docs/concepts/services-networking/service/#proxy-mode-userspace
+  sessionAffinity: ""
+  # Session affinity config
+  sessionAffinityConfig: {}
+
+# Connection information for external postgres database
+postgresql:
+  # The username of the database user
+  username: ""
+  # The password of the database user
+  password: ""
+  # URL for the database
+  host: ""
+
+  # Alternative: Use existing secret(s) for username, password, or host
+  secretRef:
+    username:
+      name: ""
+      key: ""
+    password:
+      name: ""
+      key: ""
+    host:
+      name: ""
+      key: ""
+
+  # Database name
+  database: ""
+
+  # Port the database is listening on
+  port: 5432
+
+  egressCidr: ""
+
+  # Configure internal postgresql deployment, requires keycloak not be deployed in dev-mode
+  internal:
+    enabled: false
+    remoteSelector: {}
+    remoteNamespace: ""
+
+serviceMonitor:
+  # If `true`, a ServiceMonitor resource for the prometheus-operator is created
+  enabled: false
+  # Optionally sets a target namespace in which to deploy the ServiceMonitor resource
+  namespace: ""
+  # Optionally sets a namespace for the ServiceMonitor
+  namespaceSelector: {}
+  # Annotations for the ServiceMonitor
+  annotations: {}
+  # Additional labels for the ServiceMonitor
+  labels: {}
+  # Interval at which Prometheus scrapes metrics
+  interval: 10s
+  # Timeout for scraping
+  scrapeTimeout: 10s
+  # The path at which metrics are served
+  path: /metrics
+  # The Service port at which metrics are served
+  port: metrics
+  # added by Big Bang to support Istio mTLS
+  scheme: ""
+  tlsConfig: {}
+
+prometheusRule:
+  # If `true`, a PrometheusRule resource for the prometheus-operator is created
+  enabled: false
+  # Annotations for the PrometheusRule
+  annotations: {}
+  # Additional labels for the PrometheusRule
+  labels: {}
+  # List of rules for Prometheus
+  rules: []
+  # - alert: keycloak-IngressHigh5xxRate
+  #   annotations:
+  #     message: The percentage of 5xx errors for keycloak over the last 5 minutes is over 1%.
+  #   expr: |
+  #     (
+  #       sum(
+  #         rate(
+  #           nginx_ingress_controller_response_duration_seconds_count{exported_namespace="mynamespace",ingress="mynamespace-keycloak",status=~"5[0-9]{2}"}[1m]
+  #         )
+  #       )
+  #       /
+  #       sum(
+  #         rate(
+  #           nginx_ingress_controller_response_duration_seconds_count{exported_namespace="mynamespace",ingress="mynamespace-keycloak"}[1m]
+  #         )
+  #       )
+  #     ) * 100 > 1
+  #   for: 5m
+  #   labels:
+  #     severity: warning
+
+autoscaling:
+  # If `true`, an autoscaling/v2beta2 HorizontalPodAutoscaler resource is created (requires Kubernetes 1.18 or above)
+  # Autoscaling seems to be most reliable when using KUBE_PING service discovery (see README for details)
+  # This disables the `replicas` field in the StatefulSet
+  enabled: false
+  # Additional HorizontalPodAutoscaler labels
+  labels: {}
+  # The minimum and maximum number of replicas for the Keycloak StatefulSet
+  minReplicas: 2
+  maxReplicas: 5
+  # The metrics to use for scaling
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 80
+  # The scaling policy to use. This will scale up quickly but only scale down a single Pod per 5 minutes.
+  # This is important because caches are usually only replicated to 2 Pods and if one of those Pods is terminated this will give the cluster time to recover.
+  behavior:
+    scaleUp:
+      # Keycloak CPU spikes at boot time, this aims to prevent massive unwanted scale outs during the boot time or upgrades
+      stabilizationWindowSeconds: 600
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 300
+  # Session stickiness configuration for Keycloak.
+  # As highlighted in https://www.keycloak.org/server/reverseproxy#_enable_sticky_sessions these settings
+  # are not strictly mandatory for the HA configuration but they are recommended for getting the best performance.
+  sessionStickiness:
+    # Enable session stickiness (enabled by default)
+    enabled: true
+
+# Istio waypoint configuration
+waypoint:
+  deployment:
+    # Additional annotations to add to the waypoint pods
+    podAnnotations: {}
+    # Additional labels to add to the waypoint pods
+    podLabels: {}
+    # Larger requests by default since Keycloak manages all SSO for the cluster
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    # Upstream defaults for limits
+    limits:
+      cpu: 2
+      memory: 1Gi
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+    topologySpreadConstraints: []
+    priorityClassName: ""
+  horizontalPodAutoscaler:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 5
+    metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 90
+    behavior: {}
+
+env: []
+
+# Custom migrations setting for UDS Core internal usage only
+migrations:
+  # Deletes the generated truststore to enable recreating it by Keycloak
+  deleteGeneratedTrustStore: false
+  # Runs a privileged init container during `helm upgrade` to chown persistent volumes
+  upgradePermissions: false
+
+# Third-party integration settings, such as L7 Load Balancer support
+thirdPartyIntegration:
+  tls:
+    # The name of the header used to pass the Client Certificate from an L7 Load Balancer to Keycloak.
+    # This setting also controls deploying additional Envoy Filter that transforms Client Certificate into
+    # a format that Keycloak can use for authentication.
+    # For AWS, use "x-amzn-mtls-clientcert" here
+    tlsCertificateHeader: ""
+    # The Client Certificate format used by the L7 Load Balancer.
+    # Allowed settings: "PEM" and "AWS"
+    tlsCertificateFormat: PEM
+
+# Extra volumes to mount in the StatefulSet
+extraVolumes:
+  # Mount the default UDS trust bundle created by the UDS Operator
+  - name: ca-certs
+    configMap:
+      name: uds-trust-bundle
+      optional: true
+
+# Extra volume mounts to mount in the Keycloak container
+extraVolumeMounts:
+  # Mount the default UDS trust bundle for CA certificate access
+  - name: ca-certs
+    mountPath: /tmp/ca-certs
+    readOnly: true
+
+# Additional truststore paths for Keycloak to scan for certificates
+# These paths will be added to the --truststore-paths startup argument
+truststorePaths:
+  # Default path for UDS trust bundle certificates
+  - "/tmp/ca-certs"
+  # Kubernetes service account CA certificate, needed for Kubernetes identity provider (federated JWT)
+  - "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+
+# HTTP retry configuration for outgoing Keycloak requests
+# This configures retry behavior for transient network errors and temporary service unavailability
+httpRetry:
+  # Maximum number of retry attempts for failed HTTP requests (0 = disabled)
+  maxRetries: 0
+  # Initial backoff time in milliseconds before the first retry attempt
+  initialBackoffMillis: 1000
+  # Multiplier for exponential backoff between retry attempts
+  # Example: 2.0 with 1000ms initial = 1000ms, 2000ms, 4000ms, etc.
+  backoffMultiplier: 2.0
+  # Apply jitter to backoff times to prevent synchronized retry storms
+  # When true, adds random variation to prevent multiple clients retrying simultaneously
+  applyJitter: true
+  # Jitter factor for backoff time variation (0.5 = 50% to 150% of calculated time)
+  # Only used when applyJitter is true
+  jitterFactor: 0.5
+
+# Detailed observability settings (Dashboards, Alerts, etc)
+# @lulaStart e4ea044c-75fc-4acc-a552-8bba2aab1b12
+detailedObservability:
+  alerts:
+    enabled: false
+  dashboards:
+    enabled: true
+  logging:
+    enabled: true
+# @lulaEnd e4ea044c-75fc-4acc-a552-8bba2aab1b12
+
+# Enable default uptime monitoring probes for Keycloak endpoints
+uptime:
+  enabled: true

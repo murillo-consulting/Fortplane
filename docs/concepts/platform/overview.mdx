@@ -1,0 +1,50 @@
+---
+title: Platform
+description: How UDS Core provides shared platform services including networking, identity, observability, security, and backup on Kubernetes.
+sidebar:
+  order: 3.000
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+UDS Core turns a Kubernetes cluster into a secure, observable platform. It provides shared services (networking, identity, observability, security, and backup) so application teams can focus on mission logic instead of infrastructure plumbing.
+
+## In This Section
+
+<CardGrid>
+  <Card title="Functional Layers" icon="list-format">
+    How UDS Core is split into discrete capability packages: layer selection, dependency ordering, and when to use individual layers instead of the full package.
+
+    <LinkCard title="Functional Layers" href="/concepts/platform/functional-layers/" />
+  </Card>
+
+  <Card title="Supported Distributions" icon="approve-check">
+    Kubernetes distributions tested in CI and the current version target for the platform.
+
+    <LinkCard title="Supported Distributions" href="/concepts/platform/supported-distributions/" />
+  </Card>
+
+  <Card title="Environments" icon="setting">
+    How Core adapts its configuration across dev, staging, and production environments.
+
+    <LinkCard title="Environments" href="/concepts/platform/environments/" />
+  </Card>
+
+  <Card title="Platform vs Application Layer" icon="puzzle">
+    The responsibility boundary between the shared platform and the mission workloads that run on it.
+
+    <LinkCard title="Platform vs Application Layer" href="/concepts/platform/platform-vs-app-layer/" />
+  </Card>
+
+  <Card title="Flavors (Core Variants)" icon="list-format">
+    Choosing between the upstream, registry1, and unicorn image variants and their CVE posture.
+
+    <LinkCard title="Flavors (Core Variants)" href="/concepts/platform/flavors/" />
+  </Card>
+
+  <Card title="Versioning & Releases" icon="rocket">
+    Release cadence, semantic versioning strategy, version support window, and deprecation policy.
+
+    <LinkCard title="Versioning & Releases" href="/concepts/platform/versioning-and-releases/" />
+  </Card>
+</CardGrid>

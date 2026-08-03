@@ -1,0 +1,46 @@
+# Copyright 2024 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: authservice-sidecar-test-app
+---
+apiVersion: uds.dev/v1alpha1
+kind: Package
+metadata:
+  name: httpbin-other
+  namespace: authservice-sidecar-test-app
+spec:
+  sso:
+    - name: Demo SSO
+      clientId: uds-core-sidecar-httpbin
+      redirectUris:
+        - "https://protected.uds.dev/login"
+      enableAuthserviceSelector:
+        app: httpbin
+      groups:
+        anyOf:
+          - "/UDS Core/Admin"
+  network:
+    serviceMesh:
+      mode: sidecar
+    expose:
+      - service: httpbin
+        selector:
+          app: httpbin
+        uptime:
+          checks:
+            paths:
+              - /
+        gateway: tenant
+        host: protected
+        port: 8000
+        targetPort: 80
+    allow:
+      - direction: Ingress
+        remoteNamespace: ""
+        selector:
+          app: httpbin
+        ports:
+          - 80

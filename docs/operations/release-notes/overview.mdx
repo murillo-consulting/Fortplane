@@ -1,0 +1,34 @@
+---
+title: Release Notes
+description: Index of UDS Core release notes documenting breaking changes, notable features, and version-specific upgrade considerations.
+sidebar:
+  order: 3.000
+---
+
+import { LinkCard } from '@astrojs/starlight/components';
+
+Release notes for UDS Core document what changed in each version, including breaking changes, notable features, identity-config updates, and version-specific upgrade considerations. For standard upgrade procedures, see the [Upgrade Overview](/operations/upgrades/overview/).
+
+This page shows the latest 3 supported minor versions. Older release notes are available in the sidebar or on [GitHub Releases](https://github.com/defenseunicorns/uds-core/releases).
+
+If you support a deployment older than the release notes covered here, see [Legacy upgrade notes](/operations/upgrades/legacy-upgrade-notes/overview/) for preserved manual upgrade steps.
+
+{/* Maintainer note: Keep only the latest 3 supported minor versions below.
+    When adding a new release notes page, add a LinkCard for the new version
+    and remove the oldest one. This matches the 3-version support policy. */}
+
+<LinkCard
+  title="UDS Core 1.9"
+  description="Two major capabilities: direct package customization with native Zarf values and declarative UDP exposure through Envoy Gateway, plus correct SAML signing certificate selection during Keycloak key rotation."
+  href="/operations/release-notes/1-9/"
+/>
+<LinkCard
+  title="UDS Core 1.8"
+  description="A new Fleet Command Keycloak client, Portal tile customization, and a faster Keycloak startup."
+  href="/operations/release-notes/1-8/"
+/>
+<LinkCard
+  title="UDS Core 1.7"
+  description="Optional Envoy Gateway component, consumer-extensible annotations on Package CR expose entries, and a major Falco Helm chart upgrade to 9.x."
+  href="/operations/release-notes/1-7/"
+/>

@@ -1,0 +1,70 @@
+# Copyright 2025-2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-waypoint-config
+  namespace: {{ .Release.Namespace }}
+data:
+  {{- with .Values.waypoint.deployment }}
+  deployment: |
+    spec:
+      template:
+        {{- if or .podAnnotations .podLabels }}
+        metadata:
+          {{- if .podAnnotations }}
+          annotations:
+            {{- toYaml .podAnnotations | nindent 12 }}
+          {{- end }}
+          {{- if .podLabels }}
+          labels:
+            {{- toYaml .podLabels | nindent 12 }}
+          {{- end }}
+        {{- end }}
+        spec:
+          containers:
+          - name: istio-proxy
+            resources:
+              requests:
+                cpu: {{ .requests.cpu }}
+                memory: {{ .requests.memory }}
+              limits:
+                cpu: {{ .limits.cpu }}
+                memory: {{ .limits.memory }}
+          {{- if .nodeSelector }}
+          nodeSelector:
+            {{- toYaml .nodeSelector | nindent 12 }}
+          {{- end }}
+          {{- if .tolerations }}
+          tolerations:
+            {{- toYaml .tolerations | nindent 12 }}
+          {{- end }}
+          {{- if .affinity }}
+          affinity:
+            {{- toYaml .affinity | nindent 12 }}
+          {{- end }}
+          {{- if .topologySpreadConstraints }}
+          topologySpreadConstraints:
+            {{- toYaml .topologySpreadConstraints | nindent 12 }}
+          {{- end }}
+          {{- if .priorityClassName }}
+          priorityClassName: {{ .priorityClassName }}
+          {{- end }}
+  {{- end }}
+  {{- if .Values.waypoint.horizontalPodAutoscaler.enabled }}
+  {{- with .Values.waypoint.horizontalPodAutoscaler }}
+  horizontalPodAutoscaler: |
+    spec:
+      {{ with .minReplicas }}minReplicas: {{ . }}{{- end }}
+      {{ with .maxReplicas }}maxReplicas: {{ . }}{{- end }}
+      {{- if .metrics }}
+      metrics:
+        {{- toYaml .metrics | nindent 8 }}
+      {{- end }}
+      {{- if .behavior }}
+      behavior:
+        {{- toYaml .behavior | nindent 8 }}
+      {{- end }}
+  {{- end }}
+  {{- end }}

@@ -1,0 +1,25 @@
+# Copyright 2024-2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+sidecar:
+  image:
+    # -- The Docker registry
+    registry: ghcr.io
+    repository: kiwigrid/k8s-sidecar
+    tag: 2.8.1
+
+image:
+  registry: docker.io
+  repository: grafana/grafana
+  tag: 13.1.0
+
+initChownData:
+  image:
+    registry: docker.io
+    repository: library/busybox
+    tag: 1.37.0
+
+downloadDashboardsImage:
+  registry: docker.io
+  repository: curlimages/curl
+  tag: 8.21.0

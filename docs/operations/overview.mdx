@@ -1,0 +1,31 @@
+---
+title: Operations & Maintenance
+description: Index of Day-2 operations guides for UDS Core, covering upgrade procedures, troubleshooting runbooks, and release notes.
+sidebar:
+  order: 0.000
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+This section covers Day-2 operations for teams running and owning a UDS Core platform. Use these guides when you need to upgrade, troubleshoot, or maintain a deployed environment.
+
+<CardGrid>
+  <LinkCard
+    title="Troubleshooting & Runbooks"
+    description="Diagnose and resolve common issues on a running platform."
+    href="/operations/troubleshooting-and-runbooks/overview/"
+  />
+  <LinkCard
+    title="Upgrades & Configuration Changes"
+    description="Upgrade and configuration change procedures."
+    href="/operations/upgrades/overview/"
+  />
+  <LinkCard
+    title="Release Notes"
+    description="Version-specific changes, breaking changes, and upgrade considerations for UDS Core and Identity Config."
+    href="/operations/release-notes/overview/"
+  />
+</CardGrid>
+
+> [!TIP]
+> If you're looking for first-time configuration instructions, start with the [How-To Guides](/how-to-guides/overview/). For background on how UDS Core components work, see [Concepts](/concepts/core-features/overview/).

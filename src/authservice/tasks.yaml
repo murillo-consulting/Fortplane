@@ -1,0 +1,17 @@
+# Copyright 2024 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+tasks:
+  - name: validate
+    actions:
+      - description: Validate authservice is up
+        wait:
+          cluster:
+            kind: Pod
+            name: "app.kubernetes.io/name=authservice"
+            namespace: authservice
+            condition: Ready
+
+  - name: e2e-test
+    actions:
+      - description: "Run Authservice E2E tests"

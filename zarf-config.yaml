@@ -1,0 +1,9 @@
+# Copyright 2024 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Disable until UDS CLI isn't super noisy
+no_progress: true
+
+package:
+  create:
+    output: build

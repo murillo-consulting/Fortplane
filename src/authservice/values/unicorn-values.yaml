@@ -1,0 +1,6 @@
+# Copyright 2024-2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+image:
+  repository: cgr.dev/defenseunicorns.com/authservice-fips
+  tag: "v1.1.8"

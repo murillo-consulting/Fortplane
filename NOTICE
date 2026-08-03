@@ -1,0 +1,14 @@
+Fortplane
+Copyright 2026 Adrien Murillo
+
+This product is a modified distribution of UDS Core:
+https://github.com/defenseunicorns/uds-core
+
+UDS Core is Copyright Defense Unicorns and other contributors. Their copyright,
+license, source-level notices, compatibility identifiers, and third-party notices
+are retained as required. Fortplane is independent and is not affiliated with or
+endorsed by Defense Unicorns.
+
+Modifications include downstream naming and documentation, repository governance,
+CI isolation, and maintenance metadata. This distribution is provided under the
+GNU Affero General Public License version 3.

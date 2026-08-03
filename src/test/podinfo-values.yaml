@@ -1,0 +1,14 @@
+# Copyright 2024 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Values set to intentionally violate pepr policies
+securityContext:
+  runAsUser: 0
+  runAsGroup: 0
+  runAsNonRoot: false
+
+service:
+  enabled: true
+  type: NodePort
+  hostPort: 1000
+  nodePort: 0

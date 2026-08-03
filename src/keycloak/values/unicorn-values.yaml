@@ -1,0 +1,18 @@
+# Copyright 2024-2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+podSecurityContext:
+  fsGroup: 1000
+securityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  runAsNonRoot: true
+  capabilities:
+    drop:
+      - ALL
+image:
+  repository: cgr.dev/defenseunicorns.com/keycloak-fips
+  tag: "v26.7.0"
+
+migrations:
+  deleteGeneratedTrustStore: true

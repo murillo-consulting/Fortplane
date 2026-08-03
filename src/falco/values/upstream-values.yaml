@@ -1,0 +1,15 @@
+# Copyright 2025 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+image:
+  registry: docker.io
+  repository: falcosecurity/falco
+  tag: 0.44.1
+  pullPolicy: IfNotPresent
+
+falcosidekick:
+  image:
+    registry: docker.io
+    repository: falcosecurity/falcosidekick
+    tag: 2.34.1
+    pullPolicy: IfNotPresent

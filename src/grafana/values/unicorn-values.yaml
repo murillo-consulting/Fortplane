@@ -1,0 +1,24 @@
+# Copyright 2024-2026 Defense Unicorns
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+image:
+  registry: cgr.dev
+  repository: defenseunicorns.com/grafana-fips
+  tag: v13.1.0
+
+initChownData:
+  image:
+    registry: cgr.dev
+    repository: defenseunicorns.com/busybox-fips
+    tag: 1.37.0
+
+downloadDashboardsImage:
+  registry: cgr.dev
+  repository: defenseunicorns.com/curl-fips
+  tag: v8.21.0
+
+sidecar:
+  image:
+    registry: cgr.dev
+    repository: defenseunicorns.com/k8s-sidecar-fips
+    tag: v2.8.1
