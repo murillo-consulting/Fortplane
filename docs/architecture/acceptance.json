@@ -3,8 +3,8 @@
   "renderer": "Archify 2.17",
   "source_revision": "9c3ed56c2c2583ddf525e96949eb63b5d46b3a57",
   "specification": {
-    "sha256": "739c9337c29eaa2aa48ba0bf56f9dc7e252852539714fa9c7e5a26163559a159",
-    "bytes": 3088
+    "sha256": "6a75f3ded3ec70894fb66cfc55a834f9bcc36958ac26c495a506b579141e54d6",
+    "bytes": 2929
   },
   "artifact": {
     "sha256": "9d5004912d44424f7bb64e1760a23686d995fe00c315aa9a5c243a3bd247fb13",
@@ -39,5 +39,6 @@
   ],
   "visual_review": "passed",
   "visual_review_scope": "Image-capable review of READ/Still light and dark screenshots at 1440x900 and 2048x1320: node/text fit, route labels, no crossings, balanced composition. Interactive controls and exports not manually exercised.",
-  "correction_rounds": 1
+  "correction_rounds": 1,
+  "git_bytes_verified": true
 }
