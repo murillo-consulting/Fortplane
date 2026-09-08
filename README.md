@@ -57,3 +57,7 @@ Report vulnerabilities through [GitHub private vulnerability reporting](https://
 ## Provenance and licensing
 
 Fortplane is maintained by [Adrien Murillo](https://github.com/murillo-consulting). This repository contains a modified distribution of UDS Core. See [NOTICE](./NOTICE) for provenance and retained attribution. Fortplane is distributed solely under [GNU AGPL v3.0](./LICENSE.md); no commercial license is offered by this repository.
+
+## Architecture interactive
+
+[Carte Archify et sources vérifiées](docs/architecture/README.md).

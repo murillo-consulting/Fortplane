@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Fortplane — architecture",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1090,
+      540
+    ],
+    "repository": {
+      "url": "https://github.com/murillo-consulting/Fortplane",
+      "revision": "9c3ed56c2c2583ddf525e96949eb63b5d46b3a57",
+      "provider": "github"
+    }
+  },
+  "components": [
+    {
+      "id": "component-0",
+      "type": "cloud",
+      "label": "Bundle Zarf",
+      "sublabel": "Composition standard",
+      "pos": [
+        50,
+        65
+      ],
+      "size": [
+        235,
+        90
+      ],
+      "sources": [
+        {
+          "path": "packages/standard/zarf.yaml",
+          "line": 26,
+          "end_line": 34
+        }
+      ]
+    },
+    {
+      "id": "component-1",
+      "type": "security",
+      "label": "Base et Pepr",
+      "sublabel": "Admission et opérateur",
+      "pos": [
+        425,
+        65
+      ],
+      "size": [
+        235,
+        90
+      ],
+      "sources": [
+        {
+          "path": "packages/standard/zarf.yaml",
+          "line": 42,
+          "end_line": 50
+        }
+      ]
+    },
+    {
+      "id": "component-2",
+      "type": "cloud",
+      "label": "Istio",
+      "sublabel": "Réseau et passerelles",
+      "pos": [
+        800,
+        65
+      ],
+      "size": [
+        235,
+        90
+      ],
+      "sources": [
+        {
+          "path": "packages/standard/zarf.yaml",
+          "line": 52,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "component-3",
+      "type": "security",
+      "label": "Identité",
+      "sublabel": "Keycloak + Authservice",
+      "pos": [
+        800,
+        365
+      ],
+      "size": [
+        235,
+        90
+      ],
+      "sources": [
+        {
+          "path": "packages/standard/zarf.yaml",
+          "line": 102,
+          "end_line": 110
+        }
+      ]
+    },
+    {
+      "id": "component-4",
+      "type": "backend",
+      "label": "Observabilité",
+      "sublabel": "Loki / Prometheus / Grafana",
+      "pos": [
+        425,
+        365
+      ],
+      "size": [
+        235,
+        90
+      ],
+      "sources": [
+        {
+          "path": "packages/standard/zarf.yaml",
+          "line": 112,
+          "end_line": 120
+        }
+      ]
+    },
+    {
+      "id": "component-5",
+      "type": "security",
+      "label": "Protection",
+      "sublabel": "Falco + Velero",
+      "pos": [
+        50,
+        365
+      ],
+      "size": [
+        235,
+        90
+      ],
+      "sources": [
+        {
+          "path": "packages/standard/zarf.yaml",
+          "line": 107,
+          "end_line": 115
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "edge-0-1",
+      "from": "component-0",
+      "to": "component-1",
+      "label": "importe"
+    },
+    {
+      "id": "edge-1-2",
+      "from": "component-1",
+      "to": "component-2",
+      "label": "base"
+    }
+  ]
+}
